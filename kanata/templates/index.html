@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kanata — 過去の悩みが、誰かの道標になる</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>彼方</h1>
+    <p class="tagline">3年前の悩みを持つ人と、今の自分が繋がる</p>
+  </header>
+
+  <div class="cards">
+    <!-- Seeker -->
+    <div class="card">
+      <h2>今、悩んでいる</h2>
+      <p class="card-desc">同じ悩みをすでに乗り越えた人の話を聞きたい</p>
+      <form action="/register/seeker" method="post">
+        <label>あなたの悩み</label>
+        <textarea name="worry" placeholder="今どんなことで悩んでいますか？" required maxlength="200"></textarea>
+        <label>カテゴリ</label>
+        <select name="category" required>
+          <option value="">選択してください</option>
+          {% for c in categories %}
+          <option value="{{ c }}">{{ c }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn-seeker">メンターを探す</button>
+      </form>
+    </div>
+
+    <!-- Mentor -->
+    <div class="card">
+      <h2>過去、悩んでいた</h2>
+      <p class="card-desc">自分の経験を、今悩んでいる誰かの役に立てたい</p>
+      <form action="/register/mentor" method="post">
+        <label>かつて抱えていた悩み</label>
+        <textarea name="worry" placeholder="3年前、どんなことで悩んでいましたか？" required maxlength="200"></textarea>
+        <label>カテゴリ</label>
+        <select name="category" required>
+          <option value="">選択してください</option>
+          {% for c in categories %}
+          <option value="{{ c }}">{{ c }}</option>
+          {% endfor %}
+        </select>
+        <label>どう乗り越えましたか？</label>
+        <textarea name="resolution" placeholder="どんなきっかけや考えで状況が変わりましたか？" required maxlength="300"></textarea>
+        <button type="submit" class="btn-mentor">メンターとして登録する</button>
+      </form>
+    </div>
+  </div>
+</div>
+</body>
+</html>

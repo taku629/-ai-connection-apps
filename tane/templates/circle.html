@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tane — {{ circle.question[:30] }}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container chat-container">
+  <header class="chat-header">
+    <a href="/" class="back">← 一覧</a>
+    <div>
+      <p class="circle-question">「{{ circle.question }}」</p>
+      <p class="circle-info">{{ member_count }}/{{ max_members }}人 · {{ circle.ends_at[:10] }}まで</p>
+    </div>
+  </header>
+
+  <div id="messages" class="messages">
+    {% for m in messages %}
+    <div class="message {% if m.is_ai %}msg-ai{% elif m.sender == nickname %}msg-self{% else %}msg-other{% endif %}">
+      <span class="sender">{{ m.sender }}</span>
+      <p>{{ m.content }}</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <form id="chat-form" class="chat-input">
+    <input type="text" id="input" placeholder="メッセージを入力…" autocomplete="off" {% if not nickname %}disabled{% endif %}>
+    <button type="submit" {% if not nickname %}disabled{% endif %}>送信</button>
+  </form>
+
+  {% if not nickname %}
+  <div class="join-overlay">
+    <form action="/circles/{{ circle.id }}/join" method="post" class="form-card">
+      <p>このサークルに参加するには名前が必要です</p>
+      <input type="text" name="nickname" placeholder="ニックネーム" required maxlength="20">
+      <button type="submit" class="btn-primary">参加する</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+const nickname = {{ nickname | tojson }};
+const circleId = "{{ circle.id }}";
+
+if (nickname) {
+  const ws = new WebSocket(`ws://${location.host}/ws/${circleId}/${nickname}`);
+  const messagesEl = document.getElementById("messages");
+
+  ws.onmessage = (event) => {
+    const msg = JSON.parse(event.data);
+    appendMessage(msg.sender, msg.content, msg.is_ai, msg.sender === nickname);
+  };
+
+  function appendMessage(sender, content, isAI, isSelf) {
+    const div = document.createElement("div");
+    div.className = "message " + (isAI ? "msg-ai" : isSelf ? "msg-self" : "msg-other");
+    div.innerHTML = `<span class="sender">${sender}</span><p>${content}</p>`;
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  document.getElementById("chat-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = document.getElementById("input");
+    const text = input.value.trim();
+    if (text && ws.readyState === WebSocket.OPEN) {
+      ws.send(text);
+      input.value = "";
+    }
+  });
+}
+
+// Scroll to bottom on load
+document.getElementById("messages").scrollTop = 99999;
+</script>
+</body>
+</html>

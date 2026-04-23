@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Koe — 声だけ、5分、完全匿名</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Landing -->
+    <div id="screen-landing" class="screen active">
+      <div class="hero">
+        <h1>声</h1>
+        <p class="tagline">声だけ・5分・完全匿名</p>
+        <p class="sub">名前も顔も要らない。<br>今、誰かの声と繋がる。</p>
+        <button id="btn-start" class="btn-primary">通話を始める</button>
+      </div>
+    </div>
+
+    <!-- Waiting -->
+    <div id="screen-waiting" class="screen">
+      <div class="center">
+        <div class="pulse-ring"></div>
+        <p>誰かを探しています…</p>
+        <button id="btn-cancel" class="btn-ghost">キャンセル</button>
+      </div>
+    </div>
+
+    <!-- Call -->
+    <div id="screen-call" class="screen">
+      <div class="call-ui">
+        <div class="avatar">声</div>
+        <div id="timer" class="timer">5:00</div>
+        <p class="call-status" id="call-status">通話中</p>
+        <div class="controls">
+          <button id="btn-mute" class="btn-control">🎤</button>
+          <button id="btn-leave" class="btn-leave">終了</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ended -->
+    <div id="screen-ended" class="screen">
+      <div class="center">
+        <h2>通話終了</h2>
+        <p id="ended-msg">5分間の通話が終了しました。</p>
+        <button id="btn-again" class="btn-primary">もう一度</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="remote-audio" autoplay></audio>
+  <script src="/static/app.js"></script>
+</body>
+</html>

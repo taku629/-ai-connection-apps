@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Kanata — マッチング待ち</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container">
+  <div class="waiting-box">
+    <div class="pulse-ring"></div>
+    <h2>マッチングを待っています</h2>
+    <p>{% if role == 'seeker' %}あなたの悩みに共感できるメンターを探しています。{% else %}あなたの経験を必要としている相談者を待っています。{% endif %}</p>
+    <p class="small">マッチングが成立すると通知されます。このページを開いたままにしてください。</p>
+    <a href="/" class="btn-ghost">トップに戻る</a>
+  </div>
+</div>
+</body>
+</html>

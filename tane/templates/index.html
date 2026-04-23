@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tane — 同じ問いを持つ5人のサークル</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🌱 Tane</h1>
+    <p class="tagline">同じ問いを持つ5人が、3週間だけ深く話す</p>
+  </header>
+
+  <section class="create-section">
+    <h2>新しいサークルを始める</h2>
+    <form action="/circles/create" method="post" class="form-card">
+      <label>あなたが持っている「問い」</label>
+      <input type="text" name="question" placeholder="例: 本当にやりたいことって、どうやって見つけるんだろう？" required maxlength="100">
+      <label>あなたのニックネーム</label>
+      <input type="text" name="nickname" placeholder="例: はるか" required maxlength="20">
+      <button type="submit" class="btn-primary">サークルを作る</button>
+    </form>
+  </section>
+
+  <section class="circles-section">
+    <h2>募集中のサークル</h2>
+    {% if circles %}
+    <div class="circle-list">
+      {% for c in circles %}
+      <div class="circle-card">
+        <p class="question">「{{ c.question }}」</p>
+        <div class="circle-meta">
+          <span>{{ c.member_count }}/5人</span>
+          <span>{{ c.ends_at[:10] }}まで</span>
+        </div>
+        {% if c.member_count < 5 %}
+        <form action="/circles/{{ c.id }}/join" method="post" class="join-form">
+          <input type="text" name="nickname" placeholder="ニックネーム" required maxlength="20">
+          <button type="submit" class="btn-secondary">参加する</button>
+        </form>
+        {% else %}
+        <span class="badge-full">満員</span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty">まだサークルはありません。最初の問いを立ててみませんか？</p>
+    {% endif %}
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kanata — 会話</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container chat-container">
+  <header class="chat-header">
+    <a href="/" class="back">← トップ</a>
+    <div>
+      <p class="worry-label">テーマ: {{ worry }}</p>
+      <p class="role-label">あなたは {{ '相談者' if role == 'seeker' else 'メンター' }} として参加しています</p>
+    </div>
+  </header>
+
+  <div id="messages" class="messages">
+    {% for m in messages %}
+    <div class="message {% if m.role == 'ai' %}msg-ai{% elif m.role == role %}msg-self{% else %}msg-other{% endif %}">
+      <span class="sender">{{ 'Kanata AI' if m.role == 'ai' else ('あなた' if m.role == role else ('メンター' if role == 'seeker' else '相談者')) }}</span>
+      <p>{{ m.content }}</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <form id="chat-form" class="chat-input">
+    <input type="text" id="input" placeholder="メッセージを入力…" autocomplete="off">
+    <button type="submit">送信</button>
+  </form>
+</div>
+
+<script>
+const role = {{ role | tojson }};
+const matchId = "{{ match_id }}";
+const ws = new WebSocket(`ws://${location.host}/ws/chat/${matchId}/${role}`);
+const messagesEl = document.getElementById("messages");
+
+const roleLabels = {
+  seeker: "相談者", mentor: "メンター", ai: "Kanata AI"
+};
+
+ws.onmessage = (event) => {
+  const msg = JSON.parse(event.data);
+  appendMessage(msg.role, msg.content, msg.is_ai);
+};
+
+function appendMessage(msgRole, content, isAI) {
+  const div = document.createElement("div");
+  const isSelf = msgRole === role;
+  div.className = "message " + (isAI ? "msg-ai" : isSelf ? "msg-self" : "msg-other");
+  const label = isAI ? "Kanata AI" : (isSelf ? "あなた" : (role === "seeker" ? "メンター" : "相談者"));
+  div.innerHTML = `<span class="sender">${label}</span><p>${content}</p>`;
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+document.getElementById("chat-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const input = document.getElementById("input");
+  const text = input.value.trim();
+  if (text && ws.readyState === WebSocket.OPEN) {
+    ws.send(text);
+    input.value = "";
+  }
+});
+
+messagesEl.scrollTop = 99999;
+</script>
+</body>
+</html>
